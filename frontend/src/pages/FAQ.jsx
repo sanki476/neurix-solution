@@ -10,7 +10,7 @@ export default function FAQ() {
 
       <div className="mt-12 grid gap-3 md:grid-cols-2">
         {FAQS.map((f, i) => (
-          <details key={i} className="group glass rounded-2xl p-5 open:bg-white/[0.04]" data-testid={`faq-q-${i}`}>
+          <details key={f.q} className="group glass rounded-2xl p-5 open:bg-white/[0.04]" data-testid={`faq-q-${i}`}>
             <summary className="flex cursor-pointer list-none items-center justify-between text-left">
               <span className="font-display text-base font-medium text-white">{f.q}</span>
               <span className="ml-4 grid h-7 w-7 place-items-center rounded-full border border-white/10 text-white/70 transition-transform group-open:rotate-45">+</span>

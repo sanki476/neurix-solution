@@ -7,6 +7,7 @@ export default function Portfolio() {
   const [filter, setFilter] = useState("All");
   const items = useMemo(
     () => (filter === "All" ? PORTFOLIO : PORTFOLIO.filter((p) => p.category === filter)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [filter]
   );
 

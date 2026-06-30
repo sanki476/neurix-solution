@@ -16,6 +16,7 @@ export default function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+    // setOpen/setScrolled identities from useState are stable — safe to omit.
   }, []);
 
   return (

@@ -21,7 +21,7 @@ export default function Testimonials() {
             className="mb-5 break-inside-avoid glass rounded-2xl p-6"
           >
             <div className="flex items-center gap-1 text-yellow-300">
-              {[...Array(5)].map((_, k) => <Star key={k} className="h-3.5 w-3.5 fill-current" />)}
+              {[...Array(5)].map((_, k) => <Star key={`${t.name}-star-${k}`} className="h-3.5 w-3.5 fill-current" />)}
             </div>
             <blockquote className="mt-4 text-white/85">"{t.quote}"</blockquote>
             <figcaption className="mt-5 flex items-center gap-3">

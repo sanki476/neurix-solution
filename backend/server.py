@@ -74,8 +74,9 @@ def make_token(email: str) -> str:
 async def require_admin(
     creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer),
 ) -> str:
-    if creds is None:
+    if not creds:
         raise HTTPException(status_code=401, detail="Missing auth token")
+    data: dict = {}
     try:
         data = jwt.decode(creds.credentials, JWT_SECRET, algorithms=[JWT_ALGO])
     except jwt.PyJWTError as exc:
@@ -223,16 +224,20 @@ async def public_stats():
 
 @api.post("/auth/login")
 async def admin_login(payload: LoginInput):
+    """Validate admin credentials against env-stored bcrypt hash (or plain pwd
+    if the env value isn't a bcrypt hash)."""
     if payload.email != ADMIN_EMAIL:
         raise HTTPException(status_code=401, detail="Invalid credentials")
-    if not bcrypt.checkpw(
-        payload.password.encode(),
-        bcrypt.hashpw(ADMIN_PASSWORD.encode(), bcrypt.gensalt()),
-    ):
-        # The above always fails; we use a fixed-time compare against the
-        # configured admin password instead.
-        pass
-    if payload.password != ADMIN_PASSWORD:
+    stored = ADMIN_PASSWORD
+    ok = False
+    if stored.startswith("$2") and len(stored) >= 60:
+        try:
+            ok = bcrypt.checkpw(payload.password.encode(), stored.encode())
+        except ValueError:
+            ok = False
+    else:
+        ok = payload.password == stored
+    if not ok:
         raise HTTPException(status_code=401, detail="Invalid credentials")
     return {"token": make_token(payload.email), "email": payload.email}
 

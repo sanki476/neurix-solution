@@ -7,12 +7,12 @@ export default function StatCounter({ value, suffix = "", label, decimals = 0 })
   const [n, setN] = useState(0);
 
   useEffect(() => {
-    if (!inView) return;
-    let start = 0;
+    if (!inView) return undefined;
+    const start = 0;
     const target = Number(value);
     const dur = 1400;
     const t0 = performance.now();
-    let raf;
+    let raf = 0;
     const tick = (t) => {
       const p = Math.min(1, (t - t0) / dur);
       const eased = 1 - Math.pow(1 - p, 3);

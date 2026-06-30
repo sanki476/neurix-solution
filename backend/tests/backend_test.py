@@ -5,22 +5,26 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://neurix-launch.preview.emergentagent.com").rstrip("/")
-API = f"{BASE_URL}/api"
+BASE_URL: str = os.environ.get(
+    "REACT_APP_BACKEND_URL", "http://localhost:8001"
+).rstrip("/")
+API: str = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "admin@neurixsolutions.com"
-ADMIN_PASSWORD = "Neurix@2025"
+ADMIN_EMAIL: str = os.environ.get("ADMIN_EMAIL", "admin@neurixsolutions.com")
+ADMIN_PASSWORD: str = os.environ.get("ADMIN_PASSWORD", "")
 
 
 @pytest.fixture(scope="session")
-def client():
+def client() -> requests.Session:
     s = requests.Session()
     s.headers.update({"Content-Type": "application/json"})
     return s
 
 
 @pytest.fixture(scope="session")
-def admin_token(client):
+def admin_token(client: requests.Session) -> str:
+    if not ADMIN_PASSWORD:
+        pytest.skip("ADMIN_PASSWORD env var not set — skipping admin tests")
     r = client.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
     if r.status_code != 200:
         pytest.skip(f"admin login failed: {r.status_code} {r.text}")
@@ -28,7 +32,7 @@ def admin_token(client):
 
 
 @pytest.fixture(scope="session")
-def auth_client(client, admin_token):
+def auth_client(client: requests.Session, admin_token: str) -> requests.Session:
     s = requests.Session()
     s.headers.update({"Content-Type": "application/json", "Authorization": f"Bearer {admin_token}"})
     return s
