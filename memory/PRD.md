@@ -1,109 +1,81 @@
 # Neurix Solutions — Product Requirements Document
 
 ## Original Problem Statement
-Build a premium, modern, futuristic, AI-powered software company website ("Neurix Solutions") that is fully production-ready. Founders: Sanket Khedkar & Yogesh Sable. Email: contact.neurixsolutions@gmail.com. Brand colors: #2563EB / #7C3AED / #06B6D4 / #030712. Design inspirations: Apple, Stripe, Linear, Framer, Vercel, OpenAI. Required: all pages (Home, About, Services, Portfolio, Case Studies, Pricing, Process, Technologies, Industries, Blog, Career, FAQ, Testimonials, Contact, Privacy, Terms, 404), full CMS/admin, animations, SEO, deployment. User chose "Assume Default and Proceed" → adapt to Emergent stack (React CRA + FastAPI + MongoDB), ship core public site + key backend APIs first, iterate on full CMS in next phase.
+Build a premium, production-ready website for "Neurix Solutions" — an AI-powered software studio. Founders: Sanket Khedkar & Yogesh Sable. HQ: Chhatrapati Sambhajinagar, Maharashtra, India · Available Worldwide. Brand colors: #2563EB / #7C3AED / #06B6D4 / #030712. Design inspirations: Apple, Stripe, Linear, Framer, Vercel, OpenAI.
 
-## Tech Stack (delivered)
-- **Frontend**: React 19 (CRA + craco), Tailwind CSS, framer-motion, sonner, lucide-react, react-router-dom v7
-- **Backend**: FastAPI + motor (MongoDB async), pyjwt + bcrypt
-- **DB**: MongoDB (database `neurix_solutions`)
+## Tech Stack
+- **Frontend**: React 19 (CRA + craco), Tailwind, framer-motion, sonner, lucide-react, react-router-dom v7, axios
+- **Backend**: FastAPI + motor (async MongoDB), pyjwt + bcrypt, **razorpay**, **resend**
 - **Fonts**: Bricolage Grotesque (display) + Manrope (body) + JetBrains Mono
-- **Design system**: Dark-first, glassmorphism, aurora gradient background, grid bg with radial mask, custom scrollbar, magnetic buttons, gradient text utilities
+- **Design system**: Dark-first, glassmorphism, aurora gradient, custom scrollbar, magnetic buttons, framer-motion scroll reveals
 
-## Architecture
+## What's Been Implemented
+### Iteration 1 — MVP (16 routes)
+Home, About, Services, Portfolio, CaseStudies, Pricing, Process, Technologies, Industries, Blog, Career, FAQ, Testimonials, Contact, Privacy, Terms, 404 — with backend public endpoints, JWT admin scaffold, and an admin summary API.
+
+### Iteration 2 — Code review fixes (Jan 2026)
+- Removed hardcoded secret in tests (env-driven now).
+- Fixed undefined-variable risk in `require_admin`.
+- Fixed React hook deps (Portfolio, Navbar×2, StatCounter, use-toast).
+- Replaced array-index keys with stable composite keys.
+- Wrapped craco `console.warn` in `NODE_ENV` guard.
+- Refactored 377-line `Home()` into 12 small section components.
+
+### Iteration 3 — India rebrand + Razorpay + Resend + WhatsApp (Jan 2026)
+- **Razorpay 25% deposit flow** end-to-end: `/api/payments/config`, `/api/payments/create-order`, `/api/payments/verify` (HMAC-SHA256 signature check), MongoDB `payments` collection, admin listing & summary. Frontend opens Razorpay Checkout from each Pricing card. Gracefully no-ops with a friendly toast when keys are absent.
+- **Resend email notifications** on every `POST /api/contact`, `/api/quote`, `/api/career`. Sends a beautifully formatted HTML to `contact.neurixsolutions@gmail.com`. Gracefully no-ops when `RESEND_API_KEY` is absent — lead is always saved.
+- **Free WhatsApp deep-links** everywhere: floating FAB (every page), navbar button, footer link, Pricing per-tier "Ask on WhatsApp" buttons, post-submit "Continue on WhatsApp" button on Contact (pre-fills the entire submitted form into the WhatsApp chat with +91 9175827312).
+- **Email buttons → mailto:** (not browser Gmail) — footer, contact info card, post-submit follow-up.
+- **Brand-new logo asset** uploaded: extracted brain mark, generated favicon-32/64, logo192, logo512, og-image (1200×630). Navbar/Footer use the new mark + "Neurix Solutions" wordmark.
+- **Indian content**: HQ "Chhatrapati Sambhajinagar, Maharashtra, India · Available Worldwide", working hours "Mon – Fri · 9:00 AM – 5:00 PM (IST)", phone "+91 9175827312" with WhatsApp.
+- **Indian portfolio (9)**: Apollo Vihar Hospital (Mumbai), Café Madhuri (Pune), Patil Steel Industries (Pune), Brilliant Coaching Academy (Kota), Sanskar International School (Chhatrapati Sambhajinagar), Hotel Grand Sambhaji (Chhatrapati Sambhajinagar), Skyline Properties (Mumbai), Patel Auto World (Ahmedabad), Maharaja Sweets & Snacks (Indore). Categories: Healthcare, Hospitality, Education, Real Estate, E‑Commerce, Manufacturing.
+- **Indian testimonials (8)**: Rahul Patil, Priya Sharma, Aditya Kulkarni, Sneha Joshi, Amit Deshmukh, Pooja Verma, Rohan Shah, Neha Patil — initials avatars via ui-avatars.com.
+- **INR pricing**: Starter ₹25,000+ · Professional ₹1,00,000+ · Enterprise Custom. Annual retainer toggle still applies −20%. Each card shows "25% deposit ≈ ₹X,XXX to start".
+- **Updated FAQs, blog posts, industries** to reflect Indian market and 25% deposit explanation.
+
+## API Surface (current)
 ```
-/app/
-├── backend/
-│   ├── server.py              # FastAPI app, /api/* routes
-│   ├── .env                   # MONGO_URL, DB_NAME, JWT_SECRET, ADMIN_*
-│   └── requirements.txt
-└── frontend/
-    ├── public/index.html      # SEO + Google Fonts
-    └── src/
-        ├── App.js             # Router with 16 lazy routes
-        ├── App.css
-        ├── index.css          # Brand tokens, utilities, aurora animations
-        ├── lib/
-        │   ├── api.js         # Axios client + endpoint helpers
-        │   └── data.js        # Static content (services, portfolio, pricing…)
-        ├── components/site/
-        │   ├── Aurora.jsx
-        │   ├── Layout.jsx
-        │   ├── Navbar.jsx
-        │   ├── Footer.jsx
-        │   ├── SectionHeader.jsx
-        │   ├── MagneticButton.jsx
-        │   └── StatCounter.jsx
-        └── pages/
-            ├── Home.jsx       # Hero, marquee, services, features, tech,
-            │                  # process, portfolio preview, pricing, testimonials,
-            │                  # stats counters, FAQ, CTA
-            ├── About.jsx
-            ├── Services.jsx
-            ├── Portfolio.jsx  # Filterable with framer-motion
-            ├── CaseStudies.jsx
-            ├── Pricing.jsx    # One-off / Annual retainer toggle (-20%)
-            ├── Process.jsx
-            ├── Technologies.jsx
-            ├── Industries.jsx
-            ├── Blog.jsx
-            ├── Career.jsx     # Job openings + application form
-            ├── FAQ.jsx
-            ├── Testimonials.jsx
-            ├── Contact.jsx    # Full form -> /api/contact
-            ├── Privacy.jsx
-            ├── Terms.jsx
-            └── NotFound.jsx
+GET    /api/                      health/root
+GET    /api/health                detailed (incl. razorpay/resend booleans)
+GET    /api/stats                 public stats
+POST   /api/contact               capture + email + (frontend) WhatsApp continue
+POST   /api/newsletter            idempotent
+POST   /api/quote                 capture + email
+POST   /api/career                capture + email
+GET    /api/payments/config       {enabled, key_id}
+POST   /api/payments/create-order Razorpay order (25% of base)
+POST   /api/payments/verify       HMAC verify + status update + notify
+POST   /api/auth/login            admin JWT
+GET    /api/auth/me               admin self
+GET    /api/admin/{contacts,quotes,newsletter,careers,payments}
+GET    /api/admin/summary
 ```
-
-## What's Been Implemented — Jan 2026
-- **Frontend**: 16 routes, premium dark UI with aurora background, glassmorphism, gradient text, custom scrollbar, magnetic buttons (framer-motion springs), animated stat counters, scroll-reveal sections, marquee, portfolio filtering with layout animation, pricing toggle, full validated contact + career forms with success states, newsletter capture in footer, mobile hamburger menu, 404 page.
-- **Backend**: REST API under `/api`
-  - Public: `GET /`, `GET /health`, `GET /stats`, `POST /contact`, `POST /newsletter` (idempotent), `POST /quote`, `POST /career`
-  - Auth: `POST /auth/login`, `GET /auth/me`
-  - Admin (JWT-protected): `GET /admin/contacts`, `/admin/quotes`, `/admin/newsletter`, `/admin/careers`, `/admin/summary`
-- **Data layer**: realistic seeded content — 12 services, 9 portfolio projects across 5 categories, 3 case studies, 4 blog posts, 6 testimonials, 4 team members, 4 job openings, 7 FAQs, 6 tech stack groups, 8 industries
-- **Quality**: testing_agent_v3 first run → backend 17/17 pytest pass, frontend 16/16 routes pass, 0 console errors, all happy-path forms verified end-to-end, mobile nav verified at 390×844
-
-## User Personas
-1. **Founder seeking a dev partner** — lands on Home, scans services/portfolio/pricing, submits contact form.
-2. **Procurement/PM evaluating vendors** — visits About, Process, Case Studies, FAQ before reaching out.
-3. **Job seeker** — visits Career page, applies to open role.
-4. **Industry buyer (hospital/school/restaurant/etc.)** — visits Industries + Services to validate fit.
-
-## Core Requirements (static)
-- Production-ready dark theme with brand colors #2563EB / #7C3AED / #06B6D4 / #030712
-- All pages buildable, deployable, SEO-friendly (meta tags + OG + Twitter card in index.html)
-- Contact, Newsletter, Quote, Career capture into MongoDB
-- Admin scaffold ready for future CMS expansion
-- Mobile-responsive across all pages
-
-## Roadmap — what's pending (next iterations)
-**P0 (next session)**
-- [ ] Admin dashboard UI (login + listings + summary) on a `/admin` route
-- [ ] Full CRUD for Portfolio, Blog, Testimonials, Career via admin
-- [ ] Real email integration (Resend/SendGrid) for lead notifications
-
-**P1**
-- [ ] Detailed Portfolio + Case Study individual pages (`/portfolio/:slug`)
-- [ ] Individual Blog post pages with MDX rendering
-- [ ] sitemap.xml + robots.txt + JSON-LD structured data
-- [ ] Image optimisation (responsive `srcSet`, blurDataURL) + Cloudinary integration
-- [ ] Cookie consent banner
-- [ ] Light theme toggle (currently dark-only)
-
-**P2**
-- [ ] Lenis smooth scroll + advanced GSAP page-transition timelines
-- [ ] i18n (English + Hindi)
-- [ ] Analytics dashboard for admin
-- [ ] Deployment configs: Vercel (frontend), Render (backend), MongoDB Atlas, GitHub Actions CI
-
-## Deployment Notes
-- Frontend external URL: `REACT_APP_BACKEND_URL` env var → backend
-- Backend runs on `0.0.0.0:8001` (supervisor-managed)
-- All routes prefixed with `/api`
-- MongoDB local; switch `MONGO_URL` to Atlas for production
 
 ## Testing Status
-- iteration_1: ✅ 100% backend, ✅ 100% frontend (see `/app/test_reports/iteration_1.json`)
-- Pytest suite: `/app/backend/tests/backend_test.py`
+- iteration_1: 17/17 backend, 16/16 frontend ✅
+- iteration_2: lint + smoke ✅
+- iteration_3: **21/21 backend, 100% frontend** (`/app/test_reports/iteration_2.json`)
+
+## Pending / Roadmap
+**P0 — when user provides keys**
+- [ ] Drop `RAZORPAY_KEY_ID` + `RAZORPAY_KEY_SECRET` (test mode `rzp_test_*`) into `/app/backend/.env` → live checkout activates (no code change required).
+- [ ] Drop `RESEND_API_KEY` into `/app/backend/.env` → email notifications go live.
+- [ ] Configure custom Resend sender domain (`hello@neurixsolutions.com`) when DNS available.
+
+**P1**
+- [ ] Admin dashboard UI at `/admin` (login + leads/payments/CRUD)
+- [ ] `/portfolio/:slug` and `/blog/:slug` detail pages with MDX
+- [ ] sitemap.xml, robots.txt, JSON-LD structured data
+- [ ] Razorpay webhook handler for async payment events (`/api/webhooks/razorpay`)
+
+**P2**
+- [ ] Lenis smooth scroll + GSAP page transitions
+- [ ] i18n English / Hindi / Marathi
+- [ ] Image optimisation via Cloudinary
+- [ ] Deployment configs: Vercel + Render + MongoDB Atlas + GitHub Actions
+
+## Environment Variables
+See `/app/backend/.env` — all keys present, secrets blank until provided:
+`MONGO_URL`, `DB_NAME`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`,
+`RESEND_API_KEY`, `SENDER_EMAIL` (default `onboarding@resend.dev`), `NOTIFY_EMAIL` (= `contact.neurixsolutions@gmail.com`).
