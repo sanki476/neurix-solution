@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { Mail, MapPin, Send, ArrowRight, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, Send, ArrowRight, MessageCircle, Clock, Phone } from "lucide-react";
 import MagneticButton from "@/components/site/MagneticButton";
 import { submitContact } from "@/lib/api";
-import { SITE } from "@/lib/data";
+import { SITE, mailto, whatsapp } from "@/lib/data";
 
 const initial = { name: "", email: "", phone: "", company: "", service: "", budget: "", message: "" };
 
 export default function Contact() {
   const [form, setForm] = useState(initial);
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState(null); // null | submitted-form-snapshot
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -24,14 +24,25 @@ export default function Contact() {
       setBusy(true);
       await submitContact(form);
       toast.success("Thanks — we'll be in touch within one business day.");
-      setSent(true);
+      setSent({ ...form });
       setForm(initial);
     } catch (err) {
-      toast.error(err?.response?.data?.detail || "Couldn't send right now. Please email us directly.");
+      toast.error(err?.response?.data?.detail || "Couldn't send right now. Please WhatsApp us instead.");
     } finally {
       setBusy(false);
     }
   };
+
+  const waContinueText = sent
+    ? `Hi Neurix Solutions! I just submitted the contact form.\n\n` +
+      `Name: ${sent.name}\n` +
+      (sent.company ? `Company: ${sent.company}\n` : "") +
+      `Email: ${sent.email}\n` +
+      (sent.phone ? `Phone: ${sent.phone}\n` : "") +
+      (sent.service ? `Service: ${sent.service}\n` : "") +
+      (sent.budget ? `Budget: ${sent.budget}\n` : "") +
+      `\nMessage: ${sent.message}`
+    : "";
 
   return (
     <div data-testid="page-contact" className="container-x section-y">
@@ -46,25 +57,39 @@ export default function Contact() {
           </p>
 
           <div className="mt-10 space-y-3">
-            <a href={`mailto:${SITE.email}`} className="flex items-center gap-3 rounded-2xl glass p-4 hover:border-white/25">
+            <a href={mailto()} className="flex items-center gap-3 rounded-2xl glass p-4 hover:border-white/25" data-testid="contact-email-link">
               <Mail className="h-5 w-5 text-[#06b6d4]" />
               <div>
                 <div className="text-xs text-white/50">Email</div>
                 <div className="text-sm text-white">{SITE.email}</div>
               </div>
             </a>
-            <div className="flex items-center gap-3 rounded-2xl glass p-4">
-              <MessageCircle className="h-5 w-5 text-[#7c3aed]" />
+            <a href={whatsapp()} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 rounded-2xl glass p-4 hover:border-white/25" data-testid="contact-whatsapp-link">
+              <MessageCircle className="h-5 w-5 text-[#25D366]" />
               <div>
-                <div className="text-xs text-white/50">Working hours</div>
-                <div className="text-sm text-white">Mon – Fri · 09:00 – 19:00 IST</div>
+                <div className="text-xs text-white/50">WhatsApp</div>
+                <div className="text-sm text-white">{SITE.phone}</div>
+              </div>
+            </a>
+            <div className="flex items-center gap-3 rounded-2xl glass p-4">
+              <Phone className="h-5 w-5 text-[#7c3aed]" />
+              <div>
+                <div className="text-xs text-white/50">Phone</div>
+                <div className="text-sm text-white">{SITE.phone}</div>
               </div>
             </div>
             <div className="flex items-center gap-3 rounded-2xl glass p-4">
-              <MapPin className="h-5 w-5 text-[#2563eb]" />
+              <Clock className="h-5 w-5 text-[#2563eb]" />
+              <div>
+                <div className="text-xs text-white/50">Working hours</div>
+                <div className="text-sm text-white">{SITE.hours.full}</div>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl glass p-4">
+              <MapPin className="h-5 w-5 text-[#06b6d4]" />
               <div>
                 <div className="text-xs text-white/50">Location</div>
-                <div className="text-sm text-white">Remote-first · Available worldwide</div>
+                <div className="text-sm text-white">{SITE.location.full} · {SITE.location.reach}</div>
               </div>
             </div>
           </div>
@@ -79,33 +104,50 @@ export default function Contact() {
           className="glass-strong rounded-3xl p-6 md:p-8"
         >
           {sent ? (
-            <div className="py-10 text-center" data-testid="contact-success">
+            <div className="py-8 text-center" data-testid="contact-success">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#7c3aed]/20 text-[#06b6d4]">
                 <Send className="h-6 w-6" />
               </div>
               <h3 className="font-display mt-5 text-2xl font-semibold text-white">Message received</h3>
-              <p className="mt-2 text-white/65">We'll reply within one business day. Meanwhile, feel free to browse our work.</p>
-              <button onClick={() => setSent(false)} className="mt-6 inline-flex items-center gap-1 text-sm text-white/70 underline-grow">
+              <p className="mt-2 text-white/65">We've sent your enquiry to <span className="text-white">{SITE.email}</span>. Want to continue the conversation now?</p>
+
+              <a
+                href={`${whatsapp(waContinueText)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="contact-wa-continue"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:brightness-110"
+              >
+                <MessageCircle className="h-4 w-4" /> Continue on WhatsApp · {SITE.phone}
+              </a>
+              <a
+                href={mailto(`Following up — project enquiry from ${sent.name}`)}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 text-sm font-medium text-white/85 hover:bg-white/[0.05]"
+                data-testid="contact-email-followup"
+              >
+                <Mail className="h-4 w-4" /> Email follow-up
+              </a>
+              <button onClick={() => setSent(null)} className="mt-4 inline-flex items-center gap-1 text-sm text-white/70 underline-grow">
                 Send another message <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Your name" name="name" value={form.name} onChange={onChange} placeholder="Jane Cooper" required />
-                <Field label="Email" name="email" type="email" value={form.email} onChange={onChange} placeholder="jane@company.com" required />
+                <Field label="Your name" name="name" value={form.name} onChange={onChange} placeholder="Rahul Patil" required />
+                <Field label="Email" name="email" type="email" value={form.email} onChange={onChange} placeholder="you@company.com" required />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <Field label="Company" name="company" value={form.company} onChange={onChange} placeholder="Optional" />
-                <Field label="Phone" name="phone" value={form.phone} onChange={onChange} placeholder="Optional" />
+                <Field label="Phone / WhatsApp" name="phone" value={form.phone} onChange={onChange} placeholder="+91 …" />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <Select label="Service" name="service" value={form.service} onChange={onChange} options={[
                   "Website Development", "Web Application", "E‑Commerce", "Landing Page",
                   "UI / UX Design", "Brand Identity", "AI Automation", "SEO / Growth", "Other",
                 ]} />
-                <Select label="Budget (USD)" name="budget" value={form.budget} onChange={onChange} options={[
-                  "< $2k", "$2k – $5k", "$5k – $15k", "$15k – $50k", "$50k+",
+                <Select label="Budget (INR)" name="budget" value={form.budget} onChange={onChange} options={[
+                  "< ₹25,000", "₹25,000 – ₹50,000", "₹50,000 – ₹1,00,000", "₹1,00,000 – ₹3,00,000", "₹3,00,000+",
                 ]} />
               </div>
               <Field tag="textarea" label="Tell us about the project" name="message" value={form.message} onChange={onChange} placeholder="Goals, timelines, links to anything you love…" required />

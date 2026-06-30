@@ -63,6 +63,9 @@ export default function Portfolio() {
                   </div>
                 </div>
                 <h3 className="font-display mt-3 text-lg font-semibold text-white">{p.title}</h3>
+                {p.location && (
+                  <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-white/40">{p.location}</p>
+                )}
                 <p className="mt-1.5 text-sm text-white/55">{p.summary}</p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {p.tags.map((t) => (

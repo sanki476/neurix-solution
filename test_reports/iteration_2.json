@@ -1,0 +1,38 @@
+{
+  "summary": "Second-iteration end-to-end test after Razorpay + Resend scaffold and India rebrand. Backend pytest: 21/21 pass (up from 17) — added health.razorpay/resend flag checks, /payments/config disabled, /payments/create-order 503, /payments/verify 503, /admin/payments listing, /admin/summary includes payments count. Frontend: all advertised flows verified end-to-end against https://neurix-launch.preview.emergentagent.com. Navbar logo renders, nav-whatsapp + nav-cta + wa-fab present, all three link to wa.me/919175827312 with pre-filled text. Footer shows IN contact details (Chhatrapati Sambhajinagar, Mon–Fri 9–5 IST, +91 9175827312, contact.neurixsolutions@gmail.com); email uses mailto:, WhatsApp uses wa.me. Pricing page shows ₹25,000+ / ₹1,00,000+ / Custom with pay-deposit-starter (₹6,250) and pay-deposit-professional (₹25,000) buttons; clicking starter deposit (no Razorpay keys) shows the info toast 'Razorpay isn't configured yet…' and does NOT crash. Annual retainer toggle drops Starter 25k → 20k (≈20%). Portfolio: 9 cards, all 9 contain city info (Mumbai, Pune, Kota, Chhatrapati Sambhajinagar, Ahmedabad, Indore — uppercased), all advertised business names + categories (Healthcare, Hospitality, Education, Real Estate, E‑Commerce, Manufacturing) visible. Testimonials: all 8 Indian founder names render with ui-avatars.com initials. Contact happy-path → 201 + Message-received screen shows contact-wa-continue (wa.me URL contains submitted name + message) and contact-email-followup (mailto:). Contact info panel shows mailto/wa.me, phone, IST hours, location. Newsletter footer form → POST /api/newsletter 201 + success toast. /faq /about /services /process /technologies /industries /case-studies /blog /career /privacy /terms render with zero page or console errors; /random-url-xyz triggers 404. Mobile 390×844 hamburger panel shows 'WhatsApp us' + 'Start a project'. All assets — /favicon-32.png, /favicon-64.png, /logo192.png, /logo512.png, /og-image.jpg, /neurix-mark.png — return 200 with correct content types.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/auth/login", "issue": "Dead-code bcrypt branch carried over from iteration 1 — only the plaintext compare runs because ADMIN_PASSWORD is not bcrypt-prefixed. Functionally correct, cosmetic cleanup."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Add data-testid=\"footer-newsletter-email\" to the footer email input — submit button already has its testid and the form works correctly via the generic input[type=email] selector. Not blocking."
+  ],
+  "critical_code_review_comments": [
+    "server.py: Razorpay + Resend integrations correctly no-op when keys are absent — health check, /payments/config, /payments/create-order (503), /payments/verify (503) all behave as advertised. notify_lead never raises and is safely awaited from contact/quote/career POST handlers.",
+    "All Mongo reads project out `_id` and responses go through Pydantic — no ObjectId leakage observed.",
+    "Razorpay receipt is generated as f'neurix_{uuid.uuid4().hex[:18]}' which keeps the field <=40 chars per Razorpay limits — good.",
+    "/api/payments/verify uses hmac.compare_digest correctly; signature failure updates status='signature_failed' before raising — auditable.",
+    "Frontend Pricing.jsx handles missing-key Razorpay state via toast (verified end-to-end) and does not throw an unhandled rejection — confirmed by zero pageerrors during the click."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (added TestPaymentsScaffold class, expanded TestPublic.test_health flag assertions, extended TestAdmin.test_admin_summary to include payments, added test_admin_payments_listing)"
+  ],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "100%"},
+  "test_credentials": "Admin: admin@neurixsolutions.com / Neurix@2025 (works). Razorpay & Resend keys intentionally absent — scaffold gracefully no-ops as designed.",
+  "seed_data_creation": "pytest run created TEST_ prefixed contacts, quotes, careers and newsletter docs; one contact verified via /api/admin/contacts listing. UI happy-path added one extra Contact lead ('Test User') and one newsletter subscription via the public website.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All 21 backend tests + full frontend flow pass against the live preview URL. data-testid coverage on frontend is solid: nav-whatsapp, nav-cta, wa-fab, footer-newsletter-submit (input lacks testid), pricing-card-{starter|professional|enterprise}, pricing-toggle-{monthly|yearly}, pay-deposit-{starter|professional}, whatsapp-{starter|professional|enterprise}, contact-email-link, contact-whatsapp-link, contact-wa-continue, contact-email-followup, contact-submit, portfolio-card-* (9 cards), nav-mobile-toggle/panel. Razorpay test keys can be dropped into backend .env when ready — backend already gates everything on bool(razorpay_client) so adding keys should immediately enable the flow without code changes.",
+  "rca of the issue": "N/A — no defects found in this iteration."
+}

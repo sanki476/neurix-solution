@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { ArrowUpRight, Github, Linkedin, Twitter, Instagram, Send } from "lucide-react";
-import { SITE, NAV_LINKS, SERVICES } from "@/lib/data";
+import { ArrowUpRight, Linkedin, Twitter, Instagram, Send, MessageCircle, Mail, MapPin, Clock } from "lucide-react";
+import { SITE, NAV_LINKS, SERVICES, mailto, whatsapp } from "@/lib/data";
 import { subscribeNewsletter } from "@/lib/api";
+import Logo from "@/components/site/Logo";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -29,15 +30,17 @@ export default function Footer() {
       <div className="container-x py-16">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Link to="/" className="flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,#2563eb,#7c3aed_60%,#06b6d4)]">
-                <span className="font-display text-lg font-bold text-white">N</span>
-              </span>
-              <span className="font-display text-lg font-semibold">{SITE.name}</span>
-            </Link>
+            <Logo />
             <p className="mt-4 max-w-md text-sm text-white/60">
-              {SITE.tagline} Headquartered remote-first. Available worldwide.
+              {SITE.tagline} Headquartered in {SITE.location.city}, India. {SITE.location.reach}.
             </p>
+
+            <div className="mt-5 space-y-2 text-sm text-white/70">
+              <p className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-[#06b6d4]" />{SITE.location.full} · <span className="text-white/55">{SITE.location.reach}</span></p>
+              <p className="flex items-start gap-2"><Clock className="mt-0.5 h-4 w-4 text-[#7c3aed]" />{SITE.hours.full}</p>
+              <p className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 text-[#2563eb]" /><a className="hover:text-white" href={mailto()}>{SITE.email}</a></p>
+              <p className="flex items-start gap-2"><MessageCircle className="mt-0.5 h-4 w-4 text-[#25D366]" /><a className="hover:text-white" href={whatsapp()} target="_blank" rel="noopener noreferrer">{SITE.phone} — WhatsApp</a></p>
+            </div>
 
             <form data-testid="footer-newsletter" onSubmit={submit} className="mt-6 flex max-w-md items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] p-1 pl-4">
               <input
@@ -62,8 +65,8 @@ export default function Footer() {
             <div className="mt-6 flex items-center gap-3 text-white/60">
               <a href={SITE.socials.twitter} aria-label="Twitter" className="rounded-full border border-white/10 p-2 hover:text-white"><Twitter className="h-4 w-4" /></a>
               <a href={SITE.socials.linkedin} aria-label="LinkedIn" className="rounded-full border border-white/10 p-2 hover:text-white"><Linkedin className="h-4 w-4" /></a>
-              <a href={SITE.socials.github} aria-label="GitHub" className="rounded-full border border-white/10 p-2 hover:text-white"><Github className="h-4 w-4" /></a>
               <a href={SITE.socials.instagram} aria-label="Instagram" className="rounded-full border border-white/10 p-2 hover:text-white"><Instagram className="h-4 w-4" /></a>
+              <a href={whatsapp()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="rounded-full border border-white/10 p-2 hover:text-white"><MessageCircle className="h-4 w-4" /></a>
             </div>
           </div>
 
@@ -88,9 +91,10 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-2">
-            <h4 className="text-sm font-semibold text-white">Contact</h4>
+            <h4 className="text-sm font-semibold text-white">Get in touch</h4>
             <ul className="mt-4 space-y-2.5 text-sm text-white/60">
-              <li><a className="hover:text-white" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+              <li><a className="hover:text-white" href={mailto()}>Email us</a></li>
+              <li><a className="hover:text-white" href={whatsapp()} target="_blank" rel="noopener noreferrer">WhatsApp us</a></li>
               <li><Link className="hover:text-white" to="/contact">Start a project <ArrowUpRight className="inline h-3.5 w-3.5" /></Link></li>
               <li><Link className="hover:text-white" to="/faq">FAQ</Link></li>
             </ul>
@@ -98,11 +102,11 @@ export default function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/[0.06] pt-6 text-xs text-white/40 md:flex-row md:items-center">
-          <p>© {new Date().getFullYear()} {SITE.name}. Crafted with care by {SITE.founder} & {SITE.cofounder}.</p>
+          <p>© {new Date().getFullYear()} {SITE.name}. Crafted with care by {SITE.founder} & {SITE.cofounder} · {SITE.location.full}</p>
           <div className="flex items-center gap-5">
             <Link className="hover:text-white" to="/privacy">Privacy</Link>
             <Link className="hover:text-white" to="/terms">Terms</Link>
-            <span className="font-mono">v1.0 · live</span>
+            <span className="font-mono">v1.1 · live</span>
           </div>
         </div>
       </div>

@@ -13,9 +13,9 @@ export default function About() {
         A small studio with <span className="text-brand-gradient">senior taste</span> and shipping speed.
       </h1>
       <p className="mt-6 max-w-2xl text-lg text-white/65">
-        We started {SITE.name} to build the kind of digital products we always wanted to ship —
+        We started {SITE.name} in {SITE.location.city} to build the kind of digital products we always wanted to ship —
         beautifully designed, deeply engineered, and obsessed with results. Founders {SITE.founder} and {SITE.cofounder}
-        lead every engagement personally.
+        lead every engagement personally. Headquartered in India · {SITE.location.reach}.
       </p>
 
       <div className="mt-16 grid gap-6 md:grid-cols-2">

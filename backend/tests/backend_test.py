@@ -53,6 +53,9 @@ class TestPublic:
         body = r.json()
         assert body["status"] == "healthy"
         assert body["db"] == "connected"
+        # New flags for graceful no-op scaffolding
+        assert "razorpay" in body and body["razorpay"] is False
+        assert "resend" in body and body["resend"] is False
 
     def test_stats(self, client):
         r = client.get(f"{API}/stats")
@@ -186,5 +189,46 @@ class TestAdmin:
         r = auth_client.get(f"{API}/admin/summary")
         assert r.status_code == 200
         body = r.json()
-        for k in ["contacts", "quotes", "newsletter", "careers"]:
+        for k in ["contacts", "quotes", "newsletter", "careers", "payments"]:
             assert k in body and isinstance(body[k], int)
+
+    def test_admin_payments_listing(self, auth_client):
+        r = auth_client.get(f"{API}/admin/payments")
+        assert r.status_code == 200
+        assert isinstance(r.json(), list)
+
+
+# ── Razorpay payments scaffold (no keys -> graceful no-op) ─────────
+class TestPaymentsScaffold:
+    def test_payments_config_disabled(self, client):
+        r = client.get(f"{API}/payments/config")
+        assert r.status_code == 200
+        body = r.json()
+        assert body["enabled"] is False
+        assert body["key_id"] is None
+
+    def test_create_order_returns_503_when_not_configured(self, client):
+        r = client.post(
+            f"{API}/payments/create-order",
+            json={
+                "tier": "Starter",
+                "base_amount_inr": 25000,
+                "customer_name": "Test User",
+                "customer_email": "test@example.com",
+            },
+        )
+        assert r.status_code == 503, r.text
+        body = r.json()
+        assert "detail" in body
+        assert "Razorpay" in body["detail"]
+
+    def test_verify_returns_503_when_not_configured(self, client):
+        r = client.post(
+            f"{API}/payments/verify",
+            json={
+                "razorpay_order_id": "order_dummy",
+                "razorpay_payment_id": "pay_dummy",
+                "razorpay_signature": "sig_dummy",
+            },
+        )
+        assert r.status_code == 503
